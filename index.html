@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>CH9121 配置</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="row">
+      <select id="iface" class="sel grow"></select>
+      <button id="btnRefresh" class="btn ghost">刷新</button>
+    </div>
+    <div class="iface" id="ifaceInfo">正在检测本机网卡…</div>
+    <div class="row">
+      <button id="btnSetIp" class="btn grow">修改本机 IP</button>
+      <button id="btnEth" class="btn grow">系统以太网设置</button>
+    </div>
+  </div>
+
+  <div class="scroll">
+
+    <section class="card">
+      <div class="card-head">
+        <span class="title">设备列表</span>
+        <button id="btnSearch" class="btn sm primary">搜索设备</button>
+      </div>
+      <div class="manrow">
+        <input id="manualIp" class="txt grow" inputmode="decimal"
+               placeholder="已知设备 IP（可选，如 192.168.0.178）">
+        <button id="btnSearchAt" class="btn sm">直连搜索</button>
+      </div>
+      <div id="devList" class="devlist">
+        <div class="empty">点右上角“搜索设备”查找子网内的 CH9121</div>
+      </div>
+    </section>
+
+    <section class="card" id="cfgCard" style="display:none">
+      <div class="card-head">
+        <span class="title" id="cfgTitle">设备配置</span>
+        <button id="btnGet" class="btn sm">重新读取</button>
+      </div>
+
+      <div class="seg">
+        <div class="seg-i active" data-tab="base">基础</div>
+        <div class="seg-i" data-tab="p1">端口1</div>
+        <div class="seg-i" data-tab="p2">端口2</div>
+      </div>
+
+      <!-- 基础 -->
+      <div class="pane" id="pane-base">
+        <div class="frow"><label>设备名</label><input id="devName" class="txt" maxlength="20" placeholder="CH9121"></div>
+        <div class="frow"><label>DHCP</label><label class="sw"><input type="checkbox" id="dhcp"><i></i><span>开启</span></label></div>
+        <div class="frow"><label>设备 IP</label><div class="ip" id="ipDev"></div></div>
+        <div class="frow"><label>子网掩码</label><div class="ip" id="ipMask"></div></div>
+        <div class="frow"><label>网关</label><div class="ip" id="ipGw"></div></div>
+        <div class="frow"><label>串口协商</label><label class="sw"><input type="checkbox" id="comcfg"><i></i><span>开启</span></label></div>
+        <div class="metaline" id="metaInfo"></div>
+      </div>
+
+      <!-- 端口1 -->
+      <div class="pane" id="pane-p1" style="display:none">
+        <div class="frow"><label>网络模式</label><select id="netmode1" class="sel grow"></select></div>
+        <div class="frow"><label>本地端口</label><div class="row grow">
+          <label class="sw"><input type="checkbox" id="randport1"><i></i><span>随机</span></label>
+          <input id="localport1" class="txt num" type="number" min="0" max="65535">
+        </div></div>
+        <div class="frow"><label>目的地址</label><select id="destmode1" class="sel grow">
+          <option value="ip">IP</option><option value="domain">域名</option></select></div>
+        <div class="frow" id="rowDest1"><label>目的 IP</label><div class="ip" id="ipDest1"></div></div>
+        <div class="frow" id="rowDom1" style="display:none"><label>目的域名</label>
+          <input id="domain1" class="txt grow" maxlength="32" placeholder="example.com"></div>
+        <div class="dnsnote" id="dnsnote1" style="display:none">DNS 服务器由 DHCP 下发，静态 IP 下用芯片内置默认 DNS</div>
+        <div class="frow"><label>目的端口</label><input id="destport1" class="txt num" type="number" min="0" max="65535"></div>
+        <div class="frow"><label>波特率</label><select id="baud1" class="sel grow"></select></div>
+        <div class="frow"><label>数据位</label><select id="databits1" class="sel grow"></select></div>
+        <div class="frow"><label>停止位</label><select id="stopbits1" class="sel grow"></select></div>
+        <div class="frow"><label>校验位</label><select id="parity1" class="sel grow"></select></div>
+        <div class="frow"><label>网络断开</label><label class="sw"><input type="checkbox" id="phychange1"><i></i><span>关闭连接</span></label></div>
+        <div class="frow"><label>RX 打包长度</label><input id="rxlen1" class="txt num" type="number" min="0" max="1024"><span class="hint">≤1024</span></div>
+        <div class="frow"><label>RX 打包超时</label><input id="rxto1" class="txt num" type="number" min="0"><span class="hint">×10ms</span></div>
+        <div class="frow"><label>网络连接时</label><label class="sw"><input type="checkbox" id="resetctrl1"><i></i><span>清空串口</span></label></div>
+        <div class="frow"><label>端口使能</label><label class="sw"><input type="checkbox" id="enable1"><i></i><span>启用</span></label></div>
+      </div>
+
+      <!-- 端口2 -->
+      <div class="pane" id="pane-p2" style="display:none">
+        <div class="frow"><label>网络模式</label><select id="netmode2" class="sel grow"></select></div>
+        <div class="frow"><label>本地端口</label><div class="row grow">
+          <label class="sw"><input type="checkbox" id="randport2"><i></i><span>随机</span></label>
+          <input id="localport2" class="txt num" type="number" min="0" max="65535">
+        </div></div>
+        <div class="frow"><label>目的地址</label><select id="destmode2" class="sel grow">
+          <option value="ip">IP</option><option value="domain">域名</option></select></div>
+        <div class="frow" id="rowDest2"><label>目的 IP</label><div class="ip" id="ipDest2"></div></div>
+        <div class="frow" id="rowDom2" style="display:none"><label>目的域名</label>
+          <input id="domain2" class="txt grow" maxlength="32" placeholder="example.com"></div>
+        <div class="dnsnote" id="dnsnote2" style="display:none">DNS 服务器由 DHCP 下发，静态 IP 下用芯片内置默认 DNS</div>
+        <div class="frow"><label>目的端口</label><input id="destport2" class="txt num" type="number" min="0" max="65535"></div>
+        <div class="frow"><label>波特率</label><select id="baud2" class="sel grow"></select></div>
+        <div class="frow"><label>数据位</label><select id="databits2" class="sel grow"></select></div>
+        <div class="frow"><label>停止位</label><select id="stopbits2" class="sel grow"></select></div>
+        <div class="frow"><label>校验位</label><select id="parity2" class="sel grow"></select></div>
+        <div class="frow"><label>网络断开</label><label class="sw"><input type="checkbox" id="phychange2"><i></i><span>关闭连接</span></label></div>
+        <div class="frow"><label>RX 打包长度</label><input id="rxlen2" class="txt num" type="number" min="0" max="1024"><span class="hint">≤1024</span></div>
+        <div class="frow"><label>RX 打包超时</label><input id="rxto2" class="txt num" type="number" min="0"><span class="hint">×10ms</span></div>
+        <div class="frow"><label>网络连接时</label><label class="sw"><input type="checkbox" id="resetctrl2"><i></i><span>清空串口</span></label></div>
+        <div class="frow"><label>端口使能</label><label class="sw"><input type="checkbox" id="enable2"><i></i><span>启用</span></label></div>
+      </div>
+
+      <div class="actions">
+        <button id="btnApply" class="btn primary grow">配置设备参数</button>
+        <button id="btnFactory" class="btn danger">恢复出厂</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <span class="title">环境诊断</span>
+        <button id="btnEnv" class="btn sm">重新读取</button>
+      </div>
+      <pre id="envOut" class="envout">正在读取…</pre>
+      <div class="desc" style="padding:0 12px 12px;font-size:11px;color:#8a8f99;line-height:1.6">
+        网卡没出现在下拉框时，把这里的内容截图发我：能看出内核有没有认到网口、网线有没有载波、USB 转接头有没有被枚举。
+      </div>
+    </section>
+
+    <div class="foot">CH9121 网口配置 · UDP 50000/60000</div>
+  </div>
+</div>
+
+<div id="mask" class="mask" style="display:none">
+  <div class="dialog" id="dialog"></div>
+</div>
+
+<div id="toast" class="toast" style="display:none"></div>
+
+<script>
+/* 脚本异常直接显示，避免老 WebView 上"空白/点了没反应"无从排查 */
+(function () {
+  var pending = '';
+  function paint(msg) {
+    pending = msg;
+    var d = document.getElementById('jsErr');
+    if (!d && document.body) {
+      d = document.createElement('div');
+      d.id = 'jsErr';
+      d.className = 'jserr';
+      document.body.appendChild(d);
+    }
+    if (d) d.textContent = '脚本错误：' + msg;
+  }
+  window.onerror = function (m, src, line) {
+    paint(m + ' @' + String(src || '').split('/').pop() + ':' + line);
+    return false;
+  };
+  document.addEventListener('DOMContentLoaded', function () { if (pending) paint(pending); });
+})();
+</script>
+<script src="app.js"></script>
+</body>
+</html>
